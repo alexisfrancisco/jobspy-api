@@ -1,10 +1,31 @@
 version: '3'
 
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: jobspy-postgres
+    environment:
+      POSTGRES_USER: jobspy
+      POSTGRES_PASSWORD: jobspy_password
+      POSTGRES_DB: jobspy_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - jobspy_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobspy -d jobspy_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   jobspy-api:
     build: .
     image: jobspy-docker-api
     container_name: jobspy-docker-api
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "8000:8000"
     env_file:
@@ -12,7 +33,7 @@ services:
     environment:
       # The most important settings that need consistent values
       - LOG_LEVEL=${LOG_LEVEL:-INFO}  # Default to INFO if not set elsewhere
-      - ENABLE_API_KEY_AUTH=${ENABLE_API_KEY_AUTH:-false}
+      - ENABLE_API_KEY_AUTH=true
       - API_KEYS=${API_KEYS:-}
       
       # Rate Limiting (only enable if needed)
@@ -63,3 +84,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  jobspy_db_data:

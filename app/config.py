@@ -115,6 +115,10 @@ class Settings:
         self.REDOC_PATH, self.REDOC_PATH_SOURCE = self._get_setting_with_source(
             "REDOC_PATH", "/redoc"
         )
+        # Database
+        self.DATABASE_URL, self.DATABASE_URL_SOURCE = self._get_setting_with_source(
+            "DATABASE_URL", None
+        )
         
         # Fix configuration inconsistencies
         self._fix_configuration_inconsistencies()

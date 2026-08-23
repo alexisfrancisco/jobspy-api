@@ -18,6 +18,8 @@ from app.cache import cache
 from app.config import settings
 from app.core import config_bridge
 from app.core.logging_config import get_logger, setup_logging
+from app.db.database import Base, engine
+from app.db import models as db_models
 from app.middleware.rate_limiter import RateLimitMiddleware
 from app.middleware.request_logger import RequestLoggerMiddleware, log_request_middleware
 from app.routes import api, health
@@ -57,6 +59,10 @@ def get_env_bool(var_name, default=True):
 async def lifespan(app: FastAPI):
     # Startup: Initialize services, connections, etc.
     logger.info("Starting up JobSpy Docker API")
+
+    if engine is not None:
+        Base.metadata.create_all(bind=engine)
+        logger.info("Database schema initialized")
     
     # Log environment variables to help debugging
     log_environment_settings()
