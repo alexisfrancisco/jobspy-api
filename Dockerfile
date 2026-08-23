@@ -2,13 +2,13 @@ FROM python:3.13-slim
 
 WORKDIR /app
 
-LABEL maintainer="Shannon Atkinson <rainmanjam@gmail.com"
+LABEL maintainer="Alexis Francisco <amfrancisco2001@gmail.com>"
 LABEL description="JobSpy Docker API - Job search across multiple platforms"
 
 # Use ARG instead of ENV for settings that should be overridable
 ARG API_KEY_HEADER_NAME=x-api-key
-ARG ENABLE_API_KEY_AUTH=false
-ARG API_KEYS=""
+ARG ENABLE_API_KEY_AUTH=true
+ARG API_KEYS="f7099592-194f-40fd-9f11-5d04f759a1e4"
 ARG RATE_LIMIT_ENABLED=false
 ARG RATE_LIMIT_REQUESTS=100
 ARG RATE_LIMIT_TIMEFRAME=3600

@@ -1,0 +1,164 @@
+### JobSpy API REST Client Configuration
+
+# ===== SERVER CONFIGURATION =====
+@baseUrl = http://localhost:8000
+@apiKey = f7099592-194f-40fd-9f11-5d04f759a1e4
+@contentType = application/json
+
+# ===== SEARCH PARAMETERS (customize these) =====
+@searchTerm = software engineer
+@location = Philadelphia
+@distance = 20
+@country = USA
+@resultsWanted = 20
+
+# ===== FILTERS (customize these) =====
+@jobType = fulltime
+@hoursOld = 168
+@isRemote = true
+@easyApply = true
+@descriptionFormat = 
+@verbose = 2
+
+# ===== PAGINATION (customize these) =====
+@page = 1
+@pageSize = 10
+
+# ===== SITES (customize these - can be: indeed, linkedin, glassdoor, zip_recruiter, google, bayt, naukri) =====
+@site1 = indeed
+@site2 = linkedin
+@site3 = glassdoor
+
+###
+# Health Check - No auth required
+GET {{baseUrl}}/health
+
+###
+# Detailed Health Status - No auth required
+GET {{baseUrl}}/health/detailed
+
+###
+# Search Jobs - Basic Search
+# Uses variables: @searchTerm, @location, @distance, @resultsWanted
+GET {{baseUrl}}/api/v1/search_jobs?search_term={{searchTerm}}&location={{location}}&distance={{distance}}&results_wanted={{resultsWanted}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+###
+# Search Jobs - Indeed Only
+# Uses variables: @searchTerm, @country, @resultsWanted
+GET {{baseUrl}}/api/v1/search_jobs?site_name={{site1}}&search_term={{searchTerm}}&country_indeed={{country}}&results_wanted={{resultsWanted}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+###
+# Search Jobs - LinkedIn Only
+# Uses variables: @searchTerm, @isRemote, @resultsWanted
+GET {{baseUrl}}/api/v1/search_jobs?site_name={{site2}}&search_term={{searchTerm}}&is_remote={{isRemote}}&results_wanted={{resultsWanted}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+###
+# Search Jobs - Multiple Sites
+# Uses variables: @site1, @site2, @site3, @searchTerm, @country, @resultsWanted
+GET {{baseUrl}}/api/v1/search_jobs?site_name={{site1}}&site_name={{site2}}&site_name={{site3}}&search_term={{searchTerm}}&country_indeed={{country}}&results_wanted={{resultsWanted}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+###
+# Search Jobs - With Filters
+# Uses variables: @site1, @searchTerm, @country, @jobType, @hoursOld, @resultsWanted
+GET {{baseUrl}}/api/v1/search_jobs?site_name={{site1}}&search_term={{searchTerm}}&country_indeed={{country}}&job_type={{jobType}}&hours_old={{hoursOld}}&results_wanted={{resultsWanted}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+###
+# Search Jobs - With Pagination
+# Uses variables: @searchTerm, @location, @page, @pageSize
+GET {{baseUrl}}/api/v1/search_jobs?search_term={{searchTerm}}&location={{location}}&paginate=true&page={{page}}&page_size={{pageSize}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+###
+# Search Jobs - Easy Apply Only (LinkedIn)
+# Uses variables: @site2, @searchTerm, @easyApply, @resultsWanted
+GET {{baseUrl}}/api/v1/search_jobs?site_name={{site2}}&search_term={{searchTerm}}&easy_apply={{easyApply}}&results_wanted={{resultsWanted}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+###
+# Search Jobs - With Description Format
+# Uses variables: @site1, @searchTerm, @country, @descriptionFormat, @resultsWanted
+GET {{baseUrl}}/api/v1/search_jobs?site_name={{site1}}&search_term={{searchTerm}}&country_indeed={{country}}&description_format={{descriptionFormat}}&results_wanted={{resultsWanted}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+###
+# Search Jobs - Verbose Logging
+# Uses variables: @searchTerm, @location, @verbose, @resultsWanted
+GET {{baseUrl}}/api/v1/search_jobs?search_term={{searchTerm}}&location={{location}}&verbose={{verbose}}&results_wanted={{resultsWanted}}
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+
+###
+# ===== POST REQUEST EXAMPLE (for jq filtering) =====
+# Copy response and pipe to jq for formatted output
+# After running this request, copy the response and run:
+# cat response.json | jq '.jobs[] | {title, company, location, posted_date, salary: "\(.min_amount)-\(.max_amount) \(.currency)", url: .job_url}'
+POST {{baseUrl}}/api/v1/search_jobs
+X-API-Key: {{apiKey}}
+Content-Type: {{contentType}}
+
+{
+  "search_term": "{{searchTerm}}",
+  "location": "{{location}}",
+  "distance": {{distance}},
+  "job_type": "{{jobType}}",
+  "is_remote": {{isRemote}},
+  "results_wanted": {{resultsWanted}},
+  "enforce_annual_salary": true,
+  "country_indeed": "{{country}}"
+}
+
+###
+# ===== USING JQ FOR OUTPUT FORMATTING =====
+# 
+# Method 1: Save response and pipe to jq
+# 1. Run any request above
+# 2. Right-click the response panel → "Save as..."
+# 3. Save as "response.json"
+# 4. In terminal, run: cat response.json | jq '.jobs[] | {title, company, location, paid_date: .posted_date, salary: "\(.min_amount)-\(.max_amount) \(.currency)", url: .job_url}'
+#
+# Method 2: Quick copy-paste to terminal
+# 1. Run request and get response
+# 2. Select all response (Ctrl+A in response panel)
+# 3. Copy and paste into terminal with jq filter:
+#    echo '<paste-response-here>' | jq '.jobs[] | {title, company, location, posted_date, salary: "\(.min_amount)-\(.max_amount) \(.currency)", url: .job_url}'
+#
+# Method 3: Use curl equivalent in terminal
+# curl -H "x-api-key: {{apiKey}}" \
+#   -X POST {{baseUrl}}/api/v1/search_jobs \
+#   -H "Content-Type: application/json" \
+#   -d '{
+#     "search_term": "{{searchTerm}}",
+#     "location": "{{location}}",
+#     "distance": {{distance}},
+#     "job_type": "{{jobType}}",
+#     "is_remote": {{isRemote}},
+#     "results_wanted": {{resultsWanted}},
+#     "enforce_annual_salary": true,
+#     "country_indeed": "{{country}}"
+#   }' | jq '.jobs[] | {title, company, location, posted_date, salary: "\(.min_amount)-\(.max_amount) \(.currency)", url: .job_url}'
+
+###
+# TIPS:
+# 1. Edit variables at the top (lines 8-30) to customize all requests
+# 2. Each request shows which variables it uses in the comment
+# 3. Change @baseUrl if using Docker or a remote server
+# 4. Verify ENABLE_API_KEY_AUTH in your .env (if disabled, remove X-API-Key header)
+# 5. Valid sites: indeed, linkedin, glassdoor, zip_recruiter, google, bayt, naukri
+# 6. For Indeed/Glassdoor: must specify country_indeed
+# 7. description_format options: markdown, plaintext
+# 8. verbose levels: 0 (errors only), 1 (errors+warnings), 2 (all logs)
+# 9. Use the POST request example with jq for formatted output (see above)
